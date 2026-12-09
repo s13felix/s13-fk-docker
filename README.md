@@ -27,17 +27,17 @@ The application uses only the Node.js standard library and has no package depend
 ```bash
 docker build -t s13-training-camps:latest .
 docker volume create s13-training-camps-data
-docker run -d --name s13-training-camps --restart unless-stopped -p 8080:8080 -v s13-training-camps-data:/data s13-training-camps:latest
+docker run -d --name s13-training-camps --restart unless-stopped -p 8081:8080 -v s13-training-camps-data:/data s13-training-camps:latest
 ```
 
-Open <http://localhost:8080>.
+Open <http://localhost:8081>.
 
 ## Verify
 
 ```bash
 docker ps --filter name=s13-training-camps
-curl http://localhost:8080/health
-curl http://localhost:8080/api/courses
+curl http://localhost:8081/health
+curl http://localhost:8081/api/courses
 ```
 
 ## Stop
