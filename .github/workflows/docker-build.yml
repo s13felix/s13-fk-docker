@@ -1,0 +1,60 @@
+name: Build and test Docker image
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_NAME: devopseasylearning/s13-training-camps
+
+jobs:
+  build-test-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            --tag "${IMAGE_NAME}:${GITHUB_SHA}" \
+            --tag "${IMAGE_NAME}:latest" \
+            .
+
+      - name: Smoke test Docker image
+        run: |
+          docker run -d --name s13-training-camps-smoke \
+            -p 8080:8080 "${IMAGE_NAME}:${GITHUB_SHA}"
+
+          for attempt in {1..15}; do
+            if curl --fail --silent http://127.0.0.1:8080/health >/dev/null; then
+              break
+            fi
+
+            if [ "$attempt" -eq 15 ]; then
+              docker logs s13-training-camps-smoke
+              docker rm -f s13-training-camps-smoke
+              exit 1
+            fi
+
+            sleep 2
+          done
+
+          curl --fail --silent http://127.0.0.1:8080/api/courses >/dev/null
+          docker ps --filter name=s13-training-camps-smoke
+          docker logs s13-training-camps-smoke
+          docker rm -f s13-training-camps-smoke
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: devopseasylearning
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Docker image
+        run: |
+          docker push "${IMAGE_NAME}:${GITHUB_SHA}"
+          docker push "${IMAGE_NAME}:latest"
