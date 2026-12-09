@@ -24,6 +24,12 @@ jobs:
             --tag "${IMAGE_NAME}:latest" \
             .
 
+      - name: Show built Docker image
+        run: |
+          docker image ls "${IMAGE_NAME}"
+          docker image inspect "${IMAGE_NAME}:${GITHUB_SHA}" \
+            --format 'ID={{.Id}} Size={{.Size}} OS={{.Os}}/{{.Architecture}} Created={{.Created}}'
+
       - name: Smoke test Docker image
         run: |
           docker run -d --name s13-training-camps-smoke \
